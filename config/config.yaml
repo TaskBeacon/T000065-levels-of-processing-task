@@ -1,0 +1,35 @@
+subinfo_fields: [{name: subject_id, type: int, constraints: {min: 101, max: 999, digits: 3}}]
+subinfo_mapping: {subject_id: Participant ID, Participant Information: Participant Information, registration_failed: Registration failed, registration_successful: Registration successful, invalid_input: "Invalid {field}"}
+window: {size: [1280, 800], units: deg, screen: 0, bg_color: black, fullscreen: false, monitor_width_cm: 35.5, monitor_distance_cm: 50}
+task:
+  task_name: Levels of Processing Task
+  save_path: ./outputs/human
+  language: English
+  voice_enabled: false
+  total_blocks: 2
+  total_trials: 240
+  trial_per_block: 120
+  conditions: [structural_yes, structural_no, phonemic_yes, phonemic_no, semantic_yes, semantic_no, recognition]
+  encoding_items_per_cell: 10
+  recognition_distractors: 120
+  key_list: [f, j]
+  seed_mode: same_across_sub
+  delta: 0.0
+  plan_seed: 65065
+  phase_order: [instruction, encoding_question, encoding_word, encoding_response, recognition_instruction, recognition_word, good_bye]
+timing: {question_duration: 2.0, word_duration: 0.2, encoding_response_duration: 1.8, recognition_duration: 3.0}
+stimuli:
+  instruction: {type: text, font: Arial, text: "You will answer questions about words.\n\nF = YES     J = NO\n\nRead each question, then answer when the word appears. Respond quickly and accurately.\n\nPress SPACE to begin.", color: white, height: 0.75, wrapWidth: 23, pos: [0, 0]}
+  question_structural: {type: text, font: Arial, text: "Is the word in UPPERCASE?", color: white, height: 0.9, wrapWidth: 23, pos: [0, 0]}
+  question_phonemic: {type: text, font: Arial, text: "Does the word rhyme with {cue}?", color: white, height: 0.9, wrapWidth: 23, pos: [0, 0]}
+  question_semantic: {type: text, font: Arial, text: "Does this sentence make sense?\n\n{sentence}", color: white, height: 0.75, wrapWidth: 24, pos: [0, 0]}
+  word: {type: text, font: Arial, text: "apple", color: white, height: 1.4, pos: [0, 0]}
+  fixation: {type: text, font: Arial, text: "+", color: white, height: 0.7, pos: [0, 0]}
+  recognition_instruction: {type: text, font: Arial, text: "Memory test\n\nSome words appeared in the first part; others are new.\n\nF = OLD     J = NEW\n\nPress SPACE to begin.", color: white, height: 0.75, wrapWidth: 23, pos: [0, 0]}
+  good_bye: {type: text, font: Arial, text: "Task complete\n\nOld-word hit rates\nCase: {structural}\nRhyme: {phonemic}\nSentence: {semantic}\nNew-word false alarms: {false_alarm}\n\nPress SPACE to exit.", color: white, height: 0.72, wrapWidth: 23, pos: [0, 0]}
+triggers:
+  map: {experiment_start: 1, block_start: 10, question_structural: 20, question_phonemic: 21, question_semantic: 22, encoding_word: 30, yes_response: 40, no_response: 41, encoding_timeout: 42, recognition_old: 50, recognition_new: 51, old_response: 60, new_response: 61, recognition_timeout: 62, block_end: 90, experiment_end: 99}
+  driver: {type: serial_url, url: "loop://", baudrate: 115200, timeout: 1}
+  policy: {strict: false}
+  timing: {post_delay_s: 0.001}
+

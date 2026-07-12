@@ -1,0 +1,9 @@
+task_id: T000065
+generated_at: 2026-07-12
+selection_policy: primary-protocol plus foundational supporting sources
+citation_threshold: 100
+papers:
+  - {id: CT1975, title: "Depth of processing and the retention of words in episodic memory", year: 1975, journal: Journal of Experimental Psychology General, doi_or_url: "https://doi.org/10.1037/0096-3445.104.3.268", citation_count: 10000, open_access: true, is_high_impact: true, used_for: primary protocol}
+  - {id: HJ1973, title: "Recall and spatial location of words as affected by incidental and intentional learning", year: 1973, journal: Journal of Experimental Psychology, doi_or_url: "https://doi.org/10.1037/h0035241", citation_count: 1000, open_access: true, is_high_impact: true, used_for: incidental encoding rationale}
+  - {id: CL1972, title: "Levels of processing A framework for memory research", year: 1972, journal: Journal of Verbal Learning and Verbal Behavior, doi_or_url: "https://doi.org/10.1016/S0022-5371(72)80001-X", citation_count: 20000, open_access: true, is_high_impact: true, used_for: theoretical construct}
+

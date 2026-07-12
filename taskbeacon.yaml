@@ -1,0 +1,14 @@
+id: T000065
+slug: levels-of-processing-task
+title: Levels of Processing Task
+acquisition: behavior
+variant: baseline
+cognitive_domain: [memory, episodic-memory, encoding]
+maturity: draft
+version: {release_tag: v0.1.0}
+contracts: {taps: v0.2.0}
+runtime: {profile: psyflow}
+evidence:
+  - https://doi.org/10.1037/0096-3445.104.3.268
+maintainer: [TaskBeacon]
+
