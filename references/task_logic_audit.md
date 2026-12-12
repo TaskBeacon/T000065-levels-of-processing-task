@@ -24,3 +24,5 @@ PsyFlow owns trial identity, phase timing, response capture, triggers, context, 
 ## 8. Inference Log
 The original auditory question is rendered visually for an audio-free implementation. The original paper's typed 180-word checklist is adapted to one-at-a-time F/J recognition with a 3 s deadline. These change delivery, not target status or encoding-condition semantics.
 
+Local implementation choices (inferred). Both clients accept an answer during the 200 ms exposure while keeping the word visible for its full duration. Only unanswered trials then show fixation for up to 1.8 s. F/J is fixed by the two sets of instructions and trigger labels. Timeout is a separate outcome and contributes to the denominator of the relevant probe rate. The diagnostic sample uses two items per encoding cell and 12 distractors. Its 12 + 24 rows exercise all cells without claiming formal study proportions. Version 0.1.1 uses the browser's 32-bit phase hash for both clients. The item set and its assignment to levels are fixed across participants.
+

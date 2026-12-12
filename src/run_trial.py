@@ -22,9 +22,11 @@ def run_trial(win, kb, settings, condition, stim_bank, trigger_runtime, block_id
     trial_id = next_trial_id()
     block_name = str(block_id or plan["phase"])
     data: dict[str, Any] = {"trial_id": trial_id, "block_id": block_name,
+                            "subject_id": settings.subject_id, "run_mode": settings.run_mode,
+                            "schedule_seed": settings.plan_seed,
                             "block_idx": int(block_idx or 0), **plan}
     unit = partial(StimUnit, win=win, kb=kb, runtime=trigger_runtime)
-    keys = ["f", "j"]
+    keys = list(settings.key_list)
 
     if plan["phase"] == "encoding":
         level = plan["encoding_level"]
@@ -56,7 +58,7 @@ def run_trial(win, kb, settings, condition, stim_bank, trigger_runtime, block_id
                                    response_trigger={"f": settings.triggers.get("yes_response"), "j": settings.triggers.get("no_response")},
                                    timeout_trigger=settings.triggers.get("encoding_timeout"), terminate_on_response=True).to_dict(data)
             response, post_rt = blank.get_state("response", None), blank.get_state("rt", None)
-            rt = float(settings.word_duration) + float(post_rt) if isinstance(post_rt, (int, float)) else None
+            rt = float(settings.word_duration) + float(post_rt) if response and isinstance(post_rt, (int, float)) else None
         correct = response == plan["correct_key"]
         data.update(response_key=str(response or ""), response_rt=rt, correct=correct,
                     outcome="correct" if correct else ("timeout" if response is None else "error"))
@@ -74,5 +76,8 @@ def run_trial(win, kb, settings, condition, stim_bank, trigger_runtime, block_id
         else: outcome = "false_alarm" if response == "f" else "correct_rejection"
         data.update(response_key=str(response or ""), response_rt=rt,
                     correct=response == plan["correct_key"], outcome=outcome)
+    data.update(timed_out=response is None, response_correct=data["correct"])
+    if response is None:
+        data["response_rt"] = None
     return data
 

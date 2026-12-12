@@ -5,8 +5,8 @@ A reference-aligned implementation of Craik and Tulving's incidental-encoding pa
 | Field | Value |
 |---|---|
 | Name | Levels of Processing Task |
-| Version | 0.1.0 |
-| Date Updated | 2026-07-12 |
+| Version | 0.1.1 |
+| Date Updated | 2026-12-13 |
 | PsyFlow Version | current local runtime |
 | PsychoPy Version | current local runtime |
 | Modality | Behavioral |
@@ -32,7 +32,9 @@ Encoding: question (2 s), word (200 ms), response interval. Recognition: word an
 
 ### Controller Logic
 
-There is no adaptive controller. A deterministic item planner preserves exact cell counts and old/new linkage.
+There is no adaptive controller. Both clients shuffle CSV targets and probes separately with phase seeds derived from plan_seed. The default 65065 produces a fixed order for all participants. Desktop v0.1.0 used a different hash. Retain version and item_id when pooling results.
+
+Each diagnostic profile uses two targets per cell and 12 distractors, producing 12 encoding and 24 recognition rows. The configured trial_per_block is the framework mean (18 in diagnostics and 120 in human sessions). BlockUnit receives the actual unequal plans. Human entry rejects QA and simulation profiles.
 
 ## 3. Configuration Summary
 
@@ -50,20 +52,27 @@ Unique five-letter English nouns from `assets/stimuli.csv`.
 
 ### d. Timing
 
-Questions last 2 s, encoding words 200 ms, and recognition has a 3 s per-item deadline.
+Questions last 2 s. During the 200 ms word presentation F means yes and J means no. An early response preserves the display duration. Otherwise fixation allows another 1.8 s to respond. Encoding RT uses nominal word duration plus post-word latency for late responses. Recognition presents lowercase words for up to 3 s with F for old and J for new. Timeouts carry a blank key and missing RT.
+
+### e. Triggers
+
+The mock driver logs question codes 20–22, encoding 30, responses or timeout 40–42, recognition 50–51 and responses or timeout 60–62. Experiment and block boundaries use 1/99 and 10/90.
 
 ## 4. Methods (for academic publication)
 
 Participants incidentally encode 60 words while answering case, rhyme, or sentence questions, balanced for yes/no answers. An unexpected recognition phase mixes those words with 120 distractors. Recognition is summarized by hit rate for each encoding level and false alarms to new words.
 
+Divide hits by all old probes of each level and false alarms by all new probes. Timeouts stay in these denominators and have a distinct outcome. Subtract the pooled false alarm rate from each hit rate for corrected recognition. The closing screen reports the component rates. The CSV includes subject_id, run_mode, schedule_seed, item_id, correct_key, response_key, response_rt, timed_out and outcome. The fixed English list has no cross-level item counterbalancing or dialect-specific rhyme norms.
+
 ## 5. Run
 
 ```powershell
-python main.py --mode human
-python main.py --mode qa
-python main.py --mode sim --config config/config_scripted_sim.yaml
+python main.py human
+python main.py qa
+python main.py sim --config config/config_scripted_sim.yaml
+python main.py sim --config config/config_sampler_sim.yaml
 ```
 
-## 4. Evidence
+## 6. Evidence
 
 The primary protocol is Experiment 2 of Craik and Tulving (1975). Browser-friendly visual questions and sequential old/new responses are documented adaptations; the 3 x 2 encoding design and surprise recognition structure are preserved.

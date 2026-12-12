@@ -29,6 +29,17 @@ def _block(*, name: str, idx: int, plans: list[Any], settings: TaskSettings, win
 def run(options: TaskRunOptions) -> None:
     root = Path(__file__).resolve().parent
     cfg = load_config(str(options.config_path))
+    if options.mode == "human" and ("qa" in cfg["raw"] or "sim" in cfg["raw"]):
+        raise ValueError("Human runs cannot use diagnostic configs")
+    task = cfg["task_config"]
+    if list(task["key_list"]) != ["f", "j"]:
+        raise ValueError("The encoding and recognition instructions require F/J")
+    path = root / "assets" / "stimuli.csv"
+    seed = int(task["plan_seed"])
+    encoded = generate_encoding_plans(path, per_cell=task["encoding_items_per_cell"], seed=seed)
+    recognition = generate_recognition_plans(path, encoded=encoded, distractors=task["recognition_distractors"], seed=seed)
+    if task["total_blocks"] != 2 or task["total_trials"] != len(encoded) + len(recognition):
+        raise ValueError("Expected two blocks covering encoding and recognition")
     output_dir, scope, ctx = None, nullcontext(), None
     if options.mode in ("qa", "sim"):
         ctx = context_from_config(task_dir=root, config=cfg, mode=options.mode)
@@ -40,6 +51,7 @@ def run(options: TaskRunOptions) -> None:
         settings = TaskSettings.from_dict(cfg["task_config"])
         if output_dir is not None: settings.save_path = str(output_dir)
         settings.add_subinfo(subject)
+        settings.run_mode = options.mode
         if options.mode == "qa" and output_dir is not None:
             output_dir.mkdir(parents=True, exist_ok=True)
             settings.res_file, settings.log_file, settings.json_file = str(output_dir / "qa_trace.csv"), str(output_dir / "qa_psychopy.log"), str(output_dir / "qa_settings.json")
@@ -50,13 +62,10 @@ def run(options: TaskRunOptions) -> None:
         settings.save_to_json()
         trigger_runtime.send(settings.triggers.get("experiment_start"))
         StimUnit("instruction", win, kb, runtime=trigger_runtime).add_stim(stim_bank.get("instruction")).wait_and_continue()
-        encoded = generate_encoding_plans(root / "assets" / "stimuli.csv", per_cell=int(settings.encoding_items_per_cell), seed=int(settings.plan_seed))
         rows: list[dict[str, Any]] = []
         _block(name="encoding", idx=0, plans=encoded, settings=settings, win=win, kb=kb,
                stim_bank=stim_bank, trigger_runtime=trigger_runtime, sink=rows)
         StimUnit("recognition_instruction", win, kb, runtime=trigger_runtime).add_stim(stim_bank.get("recognition_instruction")).wait_and_continue()
-        recognition = generate_recognition_plans(root / "assets" / "stimuli.csv", encoded=encoded,
-                                                 distractors=int(settings.recognition_distractors), seed=int(settings.plan_seed))
         _block(name="recognition", idx=1, plans=recognition, settings=settings, win=win, kb=kb,
                stim_bank=stim_bank, trigger_runtime=trigger_runtime, sink=rows)
         summary = summarize_recognition(rows)
